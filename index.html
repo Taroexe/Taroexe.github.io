@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JKT Keebs</title>
-<meta name="claude:search" content="A black-and-white showcase site for hand-built mechanical keyboards offered to buyers in person. Visitors compare three price tiers with example photos and see the layouts on offer, including Alice, compare keycap profiles in side-view drawings, play synthesized switch sound previews on a typeable on-screen keyboard, read about linear, tactile, clicky, silent and magnetic switches with force curves, and compare layouts from full size to 40%. A dark, minimal keyboard shop or portfolio page with a drifting keycap background.">
+<meta name="claude:search" content="A black-and-white site for ordering hand-built mechanical keyboards in person. Buyers pick a price tier, then build step by step: layout (60%, 65%, 75%, full size, Alice), case color, switches and keycap profile and colorway, while a rotatable 3D model of the keyboard updates with each choice. Includes typing sounds, a build summary to copy, ordering contact details and an animated title. A custom keyboard configurator or builder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#060606;--pan:rgba(16,16,16,.88);--line:#2a2a2a;--ink:#f1f1f1;--mute:#a0a0a0;--hi:#fff}
+:root{color-scheme:dark;--bg:#060606;--pan:rgba(16,16,16,.9);--line:#2a2a2a;--ink:#f1f1f1;--mute:#a0a0a0;--hi:#fff}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -18,18 +18,18 @@ h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
 h2{font-size:clamp(32px,5vw,52px)}h3{font-size:21px}
 .band{padding-block:clamp(56px,8vw,112px);padding-inline:max(5vw,16px);border-top:1px solid var(--line)}
 .wrap{max-width:1240px;margin:0 auto}
-.lede{color:var(--mute);max-width:62ch;margin:14px 0 32px;font-size:17px}
+.lede{color:var(--mute);max-width:62ch;margin:14px 0 28px;font-size:17px}
 .note{color:var(--mute);font-size:13px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--hi);outline-offset:3px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 18px;border:1px solid var(--line);background:var(--pan);border-radius:999px;font-weight:600}
-.chip:hover{border-color:#666}.chip[aria-pressed=true]{background:var(--hi);color:#000;border-color:var(--hi)}
+.chip:hover{border-color:#666}.chip.w{background:#fff;color:#000;border-color:#fff}
+.chip:disabled{opacity:.35;cursor:not-allowed}
 .kb{position:relative;width:100%;container-type:inline-size}
+.kb i{position:absolute;background:linear-gradient(#262626,#141414);border:1px solid #333;border-radius:12%/16%}
+.kb i.a{background:#f2f2f2;border-color:#fff}
 .alice{display:flex;gap:5%;padding:5% 1%;align-items:center}.alice>div{min-width:0}
-.kb i{position:absolute;display:grid;place-items:center;font:600 clamp(7px,1.25cqw,13px)/1 Archivo,sans-serif;color:#d8d8d8;background:linear-gradient(#1d1d1d,#0f0f0f);border:1px solid #2e2e2e;border-radius:12%/16%;box-shadow:inset 0 1px 0 #3a3a3a,0 2px 0 #000;transition:transform .08s,background .08s;user-select:none;-webkit-user-select:none;overflow:hidden;white-space:nowrap}
-.kb i.a{background:linear-gradient(#fafafa,#d9d9d9);color:#000;border-color:#fff}
-.kb i.p{transform:translateY(2px);background:#fff;color:#000;box-shadow:0 0 18px rgba(255,255,255,.55)}
+canvas.m3{display:block;width:100%;touch-action:pan-y;cursor:grab}canvas.m3:active{cursor:grabbing}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -37,210 +37,121 @@ button{font:inherit;color:inherit;cursor:pointer}
 <canvas id="bg" aria-hidden="true"></canvas>
 
 <style>
-nav{position:sticky;top:0;z-index:5;background:rgba(6,6,6,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+nav{position:sticky;top:0;z-index:5;background:rgba(6,6,6,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:8px max(5vw,16px);max-width:none}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;flex:none}
 .logo b{display:grid;place-items:center;width:30px;height:30px;background:#fff;color:#000;border-radius:6px;box-shadow:0 3px 0 #777;font-size:14px}
-nav .scroll{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
-nav .scroll a{flex:none;color:var(--mute);text-decoration:none;padding:12px 12px;font-weight:600;font-size:15px}
-nav .scroll a:hover{color:var(--hi)}
+nav .links{display:flex;gap:4px;margin-left:auto}
+nav .links a{color:var(--mute);text-decoration:none;padding:12px;font-weight:600;font-size:15px}
+nav .links a:hover{color:var(--hi)}
 </style>
 <nav><div class="wrap">
   <a class="logo" href="#top"><b>J</b>JKT Keebs</a>
-  <div class="scroll">
-    <a href="#boards">Boards</a><a href="#sounds">Sounds</a><a href="#profiles">Keycaps</a><a href="#switches">Switches</a><a href="#layouts">Layouts</a><a href="#try">Try one</a>
-  </div>
+  <div class="links"><a href="#build">Build</a><a href="#order">Order</a></div>
 </div></nav>
 
 <main>
 <style>
-.hero{padding-block:clamp(40px,7vw,96px) clamp(48px,7vw,96px);padding-inline:max(5vw,16px)}
-.hero .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 40px;margin-bottom:clamp(24px,4vw,48px)}
+.hero{padding:clamp(36px,6vw,80px) max(5vw,16px) clamp(40px,6vw,80px)}
+.hero .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px 40px}
 .hero h1{font-size:clamp(44px,9vw,104px);letter-spacing:-.02em}
 .intro span{display:inline-block;animation:drop .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*80ms + 150ms)}
 @keyframes drop{0%{transform:translateY(-.7em);opacity:0}55%{transform:translateY(.08em);opacity:1;text-shadow:0 0 28px rgba(255,255,255,.9)}75%{transform:translateY(.02em)}100%{transform:none;text-shadow:none}}
-.hero .top p{max-width:40ch;color:var(--mute);font-size:17px;margin:0}
-.case{background:linear-gradient(#171717,#0b0b0b);border:1px solid #333;border-radius:clamp(12px,2vw,22px);padding:clamp(10px,2.2vw,26px);box-shadow:0 30px 80px rgba(0,0,0,.8),inset 0 1px 0 #3a3a3a}
-.hero .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:22px}
-.hero .ctl span{color:var(--mute);font-size:15px}
+.hero .top div{max-width:40ch}
+.hero .top p{color:var(--mute);font-size:17px;margin:0 0 16px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#fff;color:#000;font-weight:800;text-decoration:none}
+#hero3d{height:clamp(260px,44vw,540px);margin-top:clamp(8px,2vw,20px)}
+.hcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;color:var(--mute);font-size:15px}
+.hcap b{color:var(--ink)}
 </style>
 <header class="hero" id="top"><div class="wrap">
   <div class="top">
     <h1 class="intro" aria-label="JKT Keebs"><span aria-hidden="true" style="--i:0">J</span><span aria-hidden="true" style="--i:1">K</span><span aria-hidden="true" style="--i:2">T</span><span aria-hidden="true" style="--i:3">&nbsp;</span><span aria-hidden="true" style="--i:4">K</span><span aria-hidden="true" style="--i:5">e</span><span aria-hidden="true" style="--i:6">e</span><span aria-hidden="true" style="--i:7">b</span><span aria-hidden="true" style="--i:8">s</span></h1>
-    <p>Hand-built mechanical keyboards, each one available to try in person before you buy.</p>
+    <div><p>Hand-built mechanical keyboards. Build yours part by part, then try it in person before you buy.</p><a class="cta" href="#build">Start your build</a></div>
   </div>
-  <div class="case" id="hero-kb"></div>
-  <div class="ctl">
-    <span>Tap a key or type on your keyboard. Sound:</span>
-    <div class="chips" id="hero-snd"></div>
-  </div>
+  <canvas class="m3" id="hero3d" aria-label="3D model of an example keyboard build"></canvas>
+  <div class="hcap"><span>Example build: <b id="hero-lab"></b></span><span>Drag to rotate · tap or type to hear it</span></div>
 </div></header>
 
 <style>
-.incl{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;background:#fff;color:#000;border-radius:16px;padding:18px 22px;margin-bottom:22px}
-.incl b{font-size:19px;margin-right:auto}
+.incl{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;background:#fff;color:#000;border-radius:14px;padding:14px 20px;margin-bottom:22px}
+.incl b{margin-right:auto}
 .incl span{font-weight:600;display:flex;align-items:center;gap:8px}
-.incl span::before{content:"";width:8px;height:8px;border-radius:50%;background:#000}
-.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
-.card{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
-.card.top{border-color:#fff}
-.shots{display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;scrollbar-width:none;background:#1a1a1d}
-.shots img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;scroll-snap-align:start}
-.shots img.fit{object-fit:contain}
-.dots{display:flex;gap:6px;justify-content:center;margin-top:-6px}
-.dots button{width:44px;height:28px;border:0;background:none;display:grid;place-items:center;padding:0}
-.dots button::before{content:"";width:22px;height:4px;border-radius:2px;background:#444}
-.dots button[aria-current=true]::before{background:#fff}
-.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;padding-inline:4px}
-.card .pr{font-weight:800;font-size:clamp(26px,3vw,32px)}
-.card ul{margin:0;padding:0 4px 0 22px;color:#d8d8d8}
-.card li{margin-bottom:4px}
-.card .chip{margin:auto 4px 4px;align-self:flex-start}
-.lays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:18px}
-.lays button{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:44px}
-.lays button:hover{border-color:#777}
-.lays .pv{min-height:64px;display:grid;align-items:center}
-.lays b{font-size:18px}.lays small{color:var(--mute);font-size:13px}
+.incl span::before{content:"";width:7px;height:7px;border-radius:50%;background:#000}
+.steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:22px}
+.steps button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:600;color:var(--mute)}
+.steps button.done{color:var(--ink)}
+.steps button.done::before{content:"✓ "}
+.steps button[aria-current=step]{background:#fff;color:#000;border-color:#fff}
+.bld{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.view{position:sticky;top:64px;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:12px}
+#build3d{height:clamp(240px,27vw,400px)}
+.vtag{position:absolute;left:50%;top:18px;transform:translate(-50%,-6px);display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.78);border:1px solid #444;border-radius:999px;padding:8px 16px 8px 8px;font-weight:800;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.vtag.on{opacity:1;transform:translate(-50%,0)}.vtag .cws{width:64px;height:26px;border-radius:999px}
+.sd{display:inline-block;width:14px;height:14px;border-radius:3px;border:3px solid;margin-right:8px;vertical-align:-1px}
+.vcap{display:flex;flex-wrap:wrap;gap:6px;padding:8px 6px 4px;align-items:center}
+.vcap .pr{font-weight:800;font-size:24px;margin-right:auto}
+.vcap span{font-size:13px;border:1px solid #3a3a3a;border-radius:999px;padding:3px 10px;color:#ddd}
+@media(max-width:900px){.bld{grid-template-columns:minmax(0,1fr)}.view{top:56px;z-index:3;background:rgba(10,10,10,.96)}#build3d{height:min(52vw,34vh)}.vcap .pr{font-size:19px}}
+.panel h3{font-size:clamp(26px,3.4vw,34px)}
+.panel>p{color:var(--mute);margin:8px 0 18px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
+.opt{text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:44px}
+.opt:hover{border-color:#666}
+.opt[aria-pressed=true]{border-color:#fff;box-shadow:inset 0 0 0 1px #fff}
+.opt b{font-size:17px}.opt small{color:var(--mute);font-size:13px;line-height:1.4}
+.opt .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.opt img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#1a1a1d}
+.opt img.fit{object-fit:contain}
+.opt svg{width:100%;height:auto;background:#0a0a0a;border-radius:8px}
+.opt .pv{background:#0a0a0a;border-radius:8px;padding:8px;min-height:64px;display:grid;align-items:center}
+.opts.tiers{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.opts.sw{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.dot{width:40px;height:40px;border-radius:50%;border:1px solid #555;box-shadow:inset 0 -6px 10px rgba(0,0,0,.35)}
+.opts.sw2{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr))}
+.cws{display:flex;height:36px;border-radius:8px;overflow:hidden}.cws i{flex:1}
+.hear{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #555;background:none;font-size:14px;font-weight:600}
+.sub{margin:24px 0 10px;font-size:19px}
+.nav2{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.nav2 .chip.w{margin-left:auto}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0;border-top:1px solid var(--line);padding-top:16px}
+.sum dt{color:var(--mute)}.sum dd{margin:0;font-weight:600}
+.big{font-size:clamp(40px,6vw,60px);font-weight:800;line-height:1;margin:18px 0 6px}
+#copy-out{width:100%;min-height:150px;margin-top:12px;background:#0b0b0b;color:var(--ink);border:1px solid #333;border-radius:10px;padding:12px;font:15px/1.5 Archivo,sans-serif}
+#status{min-height:22px;font-size:14px;color:#ddd;margin-top:8px}
 </style>
-<section class="band" id="boards"><div class="wrap">
-  <h2>Boards for sale</h2>
-  <p class="lede">Every board is built to order in the layout you choose. The price depends on the tier, not the layout.</p>
+<section class="band" id="build"><div class="wrap">
+  <h2>Build your board</h2>
+  <p class="lede">Pick a tier, then choose each part. The model updates as you go, and you can drag it to look around or tap keys to hear your build.</p>
   <div class="incl"><b>Every tier includes</b><span>Hand-lubed switches</span><span>Internal modding</span><span>Sound tuning</span></div>
-  <div class="tiers" id="tier-list"></div>
-  <p class="note" style="margin-top:14px">Photos show example builds for each tier.</p>
-  <h3 style="margin-top:44px">Available layouts</h3>
-  <p class="note" style="margin:6px 0 0">Same price in any layout. Tap one to see it up close.</p>
-  <div class="lays" id="lay-mini"></div>
-</div></section>
-
-<style>
-.snds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
-.snd{text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:44px}
-.snd h3{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.snd h3 span{width:34px;height:34px;border-radius:50%;border:1px solid #555;display:grid;place-items:center;flex:none}
-.snd h3 span::before{content:"";border-left:10px solid currentColor;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
-.snd p{margin:0;color:var(--mute);font-size:15px}
-.snd small{font-size:13px;color:#cfcfcf}
-.snd[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 1px #fff inset}
-.snd[aria-pressed=true] h3 span{background:#fff;color:#000;border-color:#fff}
-.rec{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-@media(max-width:760px){.rec{grid-template-columns:minmax(0,1fr)}}
-.box{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:20px}
-.box textarea{width:100%;min-height:96px;margin-top:10px;background:#0b0b0b;color:var(--ink);border:1px solid #333;border-radius:10px;padding:12px;font:16px/1.5 Archivo,sans-serif;resize:vertical}
-.file{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#fff;color:#000;font-weight:600;cursor:pointer;margin-top:10px}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
-.file:focus-within{outline:2px solid #fff;outline-offset:3px}
-#recs{display:grid;gap:10px;margin-top:14px}
-#recs div{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-#recs audio{width:100%}
-</style>
-<section class="band" id="sounds"><div class="wrap">
-  <h2>Sound profiles</h2>
-  <p class="lede">The same keyboard can sound completely different depending on switches, keycaps, case and foam. Pick a profile to hear it, then type anywhere on the page.</p>
-  <div class="snds" id="snd-list"></div>
-  <div class="rec">
-    <div class="box">
-      <h3>Typing test</h3>
-      <p class="note" style="margin:6px 0 0">Type here to hear the selected profile on every keystroke.</p>
-      <textarea id="pad" aria-label="Typing test">The quick brown fox jumps over the lazy dog.</textarea>
+  <div class="steps" id="steps" role="list"></div>
+  <div class="bld">
+    <div class="view">
+      <canvas class="m3" id="build3d" aria-label="3D model of your keyboard build"></canvas>
+      <div class="vtag" id="vtag" role="status"></div>
+      <div class="vcap" id="vcap"></div>
     </div>
-    <div class="box">
-      <h3>Real recordings</h3>
-      <p class="note" style="margin:6px 0 0">The profiles above are synthesized previews. Load MP3 or WAV recordings of your actual boards to play them here.</p>
-      <label class="file"><input type="file" id="rec-in" accept="audio/*" multiple>Add recordings</label>
-      <div id="recs"></div>
-    </div>
+    <div class="panel" id="panel"></div>
   </div>
 </div></section>
 
 <style>
-.prof{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:22px}
-@media(max-width:860px){.prof{grid-template-columns:minmax(0,1fr)}}
-.stage{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,30px)}
-.stage svg{width:100%;height:auto;display:block}
-.read h3{font-size:clamp(30px,4vw,44px)}
-.read .big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;margin:18px 0 2px}
-.read p{color:var(--mute)}
-.read ul{padding-left:18px;margin:10px 0 0;color:#d8d8d8}
-.bars{display:grid;gap:8px;margin-top:30px}
-.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:12px;font-size:15px}
-.bar div{height:14px;background:#1c1c1c;border-radius:7px;overflow:hidden}
-.bar div i{display:block;height:100%;background:#7a7a7a;border-radius:7px;transition:width .4s}
-.bar.on div i{background:#fff}.bar.on{font-weight:800}
-.bar span:last-child{text-align:right;color:var(--mute)}
-</style>
-<section class="band" id="profiles"><div class="wrap">
-  <h2>Keycap profiles</h2>
-  <p class="lede">A profile is the shape and height of each keycap. Sculpted profiles change height and angle row by row; uniform profiles use one shape everywhere so any cap fits any row.</p>
-  <div class="chips" id="prof-tabs"></div>
-  <div class="prof">
-    <div class="stage"><svg id="prof-svg" viewBox="-4 -22 92 30" role="img" aria-label="Side view of keycap rows"></svg></div>
-    <div class="read" id="prof-read"></div>
-  </div>
-  <div class="bars" id="prof-bars"></div>
-  <p class="note" style="margin-top:12px">Home-row (R3) heights in millimetres, approximate; exact figures vary by manufacturer.</p>
-</div></section>
-
-<style>
-.sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
-.sw{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
-.sw svg{width:100%;height:auto;background:#0a0a0a;border:1px solid #222;border-radius:12px}
-.sw p{margin:0;color:#d4d4d4}
-.sw dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
-.sw dt{color:var(--mute)}.sw dd{margin:0}
-.sw input[type=range]{width:100%;accent-color:#fff;min-height:44px}
-.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px 28px;margin-top:40px}
-.gl b{display:block}.gl p{margin:2px 0 0;color:var(--mute);font-size:15px}
-</style>
-<section class="band" id="switches"><div class="wrap">
-  <h2>Mechanical switches</h2>
-  <p class="lede">The switch under each key decides how it feels and a lot of how it sounds. Each graph shows force as the key travels down; the white dot is where the press registers.</p>
-  <div class="sws" id="sw-list"></div>
-  <p class="note" style="margin-top:12px">Graphs show typical curve shapes, not measurements of a specific switch.</p>
-  <div class="gl">
-    <div><b>Actuation</b><p>The point in the travel where the press registers, usually around 2 mm.</p></div>
-    <div><b>Spring weight</b><p>How hard you press, in grams. 45 g is light, 62 g and up feels heavy.</p></div>
-    <div><b>Bottom-out</b><p>When the stem hits the end of its 4 mm travel. Much of a board's sound comes from here.</p></div>
-    <div><b>Lube and films</b><p>Thin lubricant and housing films cut scratch and wobble for a smoother, deeper sound.</p></div>
-    <div><b>Hot-swap</b><p>Sockets that let you pull and replace switches without soldering.</p></div>
-    <div><b>Stabilizers</b><p>The wire mechanism under long keys like space and shift. Tuned stabs stop rattle.</p></div>
-  </div>
-</div></section>
-
-<style>
-.lay{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
-@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
-.lay .case{min-height:140px;display:grid;align-items:center}
-#lay-read .big{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1;margin:16px 0 2px}
-#lay-read p{color:var(--mute)}
-</style>
-<section class="band" id="layouts"><div class="wrap">
-  <h2>Keyboard layouts</h2>
-  <p class="lede">Layouts are named by how much of a full keyboard they keep. Smaller boards free up desk space and move missing keys to a function layer.</p>
-  <div class="chips" id="lay-tabs"></div>
-  <div class="lay">
-    <div class="case" id="lay-kb"></div>
-    <div id="lay-read"></div>
-  </div>
-  <div class="bars" id="lay-bars"></div>
-  <p class="note" style="margin-top:12px">Width in key units (1u is one letter key, about 19 mm).</p>
-</div></section>
-
-<style>
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:10px}
-.steps div{border-top:2px solid #fff;padding-top:16px}
-.steps b{font-size:21px;display:block;margin-bottom:6px}
-.steps p{margin:0;color:var(--mute)}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:8px}
+.ct{background:#fff;color:#000;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.ct small{font-size:15px;font-weight:600;color:#444}
+.ct a{color:#000;text-decoration:none;font-weight:800;font-size:clamp(24px,3.6vw,36px);line-height:1.1;overflow-wrap:anywhere}
+.ct button{margin-top:10px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #000;background:none;color:#000;font-weight:700}
+.ordsteps{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;color:var(--mute)}
+.ordsteps b{color:var(--ink)}
 footer{padding:36px max(5vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </style>
-<section class="band" id="try"><div class="wrap">
-  <h2>Try before you buy</h2>
-  <p class="lede">Every board is sold in person, so you can type on it first.</p>
-  <div class="steps">
-    <div><b>Pick a board</b><p>Browse the listings and note the ones you want to hear and feel.</p></div>
-    <div><b>Try it in person</b><p>Message me to set a time. Bring something to type and take your time.</p></div>
-    <div><b>Take it home</b><p>Pay in person and leave with the board, cable and any spare keycaps.</p></div>
+<section class="band" id="order"><div class="wrap">
+  <h2>Order your board</h2>
+  <p class="lede">Copy your build summary from the builder and send it to me by email or text. We'll set a time to meet, you can type on it, and you pay in person.</p>
+  <div class="contact">
+    <div class="ct"><small>Email</small><a href="mailto:jkompa01@gmail.com">jkompa01@gmail.com</a><button data-copy="jkompa01@gmail.com">Copy email</button></div>
+    <div class="ct"><small>Call or text</small><a href="tel:+16108493625">610-849-3625</a><button data-copy="610-849-3625">Copy number</button></div>
   </div>
 </div></section>
 </main>
@@ -248,183 +159,326 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 
 <script>
 {
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const o=n=>Array(n).fill(1);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const U=19.05,RAD=Math.PI/180;
 
-/* ---------- layouts ---------- */
+/* ================= data ================= */
 const F=[1,-1,1,1,1,1,-0.5,1,1,1,1,-0.5,1,1,1,1,-0.25,1,1,1];
 const L={
- full:{n:'Full size',p:'100%',rows:[F,'g',[...o(13),2,-0.25,1,1,1,-0.25,1,1,1,1],[1.5,...o(12),1.5,-0.25,1,1,1,-0.25,1,1,1,'T'],[1.75,...o(11),2.25,-3.5,1,1,1],[2.25,...o(10),2.75,-1.25,1,-1.25,1,1,1,'T'],[1.25,1.25,1.25,6.25,1.25,1.25,1.25,1.25,-0.25,1,1,1,-0.25,2,1]],
-  d:'Everything: function row, navigation cluster and number pad.',k:['Best for spreadsheets and number entry','Widest footprint, mouse sits far from center']},
- tkl:{n:'Tenkeyless',p:'TKL / 80%',rows:[F,'g',[...o(13),2,-0.25,1,1,1],[1.5,...o(12),1.5,-0.25,1,1,1],[1.75,...o(11),2.25],[2.25,...o(10),2.75,-1.25,1],[1.25,1.25,1.25,6.25,1.25,1.25,1.25,1.25,-0.25,1,1,1]],
-  d:'A full board with the number pad removed.',k:['Keeps every key most people use','Popular with gamers for mouse room']},
- s75:{n:'75%',p:'75%',rows:[o(16),[...o(13),2,1],[1.5,...o(12),1.5,1],[1.75,...o(11),2.25,1],[2.25,...o(10),1.75,1,1],[1.25,1.25,1.25,6.25,...o(6)]],
-  d:'TKL keys squeezed together with no gaps.',k:['Keeps the function row and arrows','Compact but nothing feels missing']},
- s65:{n:'65%',p:'65%',rows:[[...o(13),2,1],[1.5,...o(12),1.5,1],[1.75,...o(11),2.25,1],[2.25,...o(10),1.75,1,1],[1.25,1.25,1.25,6.25,...o(6)]],
-  d:'Drops the function row, keeps arrows and a column of navigation keys.',k:['The enthusiast favorite','F-keys live on a Fn layer']},
- s60:{n:'60%',p:'60%',rows:[[...o(13),2],[1.5,...o(12),1.5],[1.75,...o(11),2.25],[2.25,...o(10),2.75],[1.25,1.25,1.25,6.25,1.25,1.25,1.25,1.25]],
-  d:'Only the main alpha block. Arrows and F-keys move to a layer.',k:['Huge keycap set compatibility','Clean, symmetrical look']},
- alice:{n:'Alice',p:'Alice',split:[[[1,...o(7)],[1,1.5,...o(5)],[1,1.75,...o(5)],[1,2.25,...o(5)],[1,1.5,-1,1.5,2.25]],[[...o(6),2],[...o(7),1.5],[...o(6),2.25],[...o(6),1.75,1],[2.75,1.5,-1,1.5]]],
-  d:'An ergonomic layout: two angled halves in one case, so your wrists stay straight.',k:['Natural hand position for long sessions','Two B keys and split spacebars','Fewer compatible keycap sets than standard layouts']},
- o40:{n:'40% ortholinear',p:'40%',rows:[o(12),o(12),o(12),[...o(5),2,...o(5)]],
-  d:'Keys in a straight grid with no stagger, and layers for numbers and symbols.',k:['Very small and portable','Takes a week or two to learn']}
+ s60:{n:'60%',rows:[[...o(13),2],[1.5,...o(12),1.5],[1.75,...o(11),2.25],[2.25,...o(10),2.75],[1.25,1.25,1.25,6.25,1.25,1.25,1.25,1.25]],d:'Just the main keys. Arrows and F-keys move to a layer.'},
+ s65:{n:'65%',rows:[[...o(13),2,1],[1.5,...o(12),1.5,1],[1.75,...o(11),2.25,1],[2.25,...o(10),1.75,1,1],[1.25,1.25,1.25,6.25,...o(6)]],d:'Compact, with arrow keys and a navigation column.'},
+ s75:{n:'75%',rows:[o(16),[...o(13),2,1],[1.5,...o(12),1.5,1],[1.75,...o(11),2.25,1],[2.25,...o(10),1.75,1,1],[1.25,1.25,1.25,6.25,...o(6)]],d:'Adds the function row while staying compact.'},
+ full:{n:'Full size',rows:[F,'g',[...o(13),2,-0.25,1,1,1,-0.25,1,1,1,1],[1.5,...o(12),1.5,-0.25,1,1,1,-0.25,1,1,1,'T'],[1.75,...o(11),2.25,-3.5,1,1,1],[2.25,...o(10),2.75,-1.25,1,-1.25,1,1,1,'T'],[1.25,1.25,1.25,6.25,1.25,1.25,1.25,1.25,-0.25,1,1,1,-0.25,2,1]],d:'Everything, including the number pad.'},
+ alice:{n:'Alice',split:[[[1,...o(7)],[1,1.5,...o(5)],[1,1.75,...o(5)],[1,2.25,...o(5)],[1,1.5,-1,1.5,2.25]],[[...o(6),2],[...o(7),1.5],[...o(6),2.25],[...o(6),1.75,1],[2.75,1.5,-1,1.5]]],
+  lab:[[['','Esc','1','2','3','4','5','6'],['','Tab','Q','W','E','R','T'],['','Caps','A','S','D','F','G'],['','Shift','Z','X','C','V','B'],['','Ctrl','Alt','']],[['7','8','9','0','-','=','Bksp'],['Y','U','I','O','P','[',']','\\'],['H','J','K','L',';',"'",'Enter'],['B','N','M',',','.','/','Shift','Fn'],['','Alt','Ctrl']]],
+  d:'Ergonomic: two angled halves so your wrists stay straight.'}
 };
 function parse(rows){let y=0,W=0;const k=[];for(const r of rows){if(r==='g'){y+=.5;continue}let x=0;for(const v of r){if(v==='T'){k.push({x,y,w:1,h:2});x+=1}else if(v<0)x-=v;else{k.push({x,y,w:v,h:1});x+=v}}W=Math.max(W,x);y+=1}return{k,W,H:y}}
 const P={};for(const id in L){if(L[id].split){const h=L[id].split.map(parse);P[id]={h,k:[...h[0].k,...h[1].k],W:h[0].W+h[1].W+1.5,H:5}}else P[id]=parse(L[id].rows)}
-function keys(p,leg,sp){const{k,W,H}=p,g=.06;
- return `<div class="kb" style="aspect-ratio:${W}/${H}">`+k.map((c,i)=>{const t=leg?leg[i]:'';const a=i===0||c.w>=6||t==='Enter'||(sp&&c.y===4&&c.w>=2.25);
- return `<i data-i="${i}"${a?' class="a"':''} style="left:${(c.x+g)/W*100}%;top:${(c.y+g)/H*100}%;width:${(c.w-2*g)/W*100}%;height:${(c.h-2*g)/H*100}%">${esc(t)}</i>`}).join('')+'</div>'}
-function kb(id,leg){const p=P[id];if(!p.h)return keys(p,leg);
- return '<div class="alice">'+p.h.map((h,j)=>`<div style="flex:${h.W};transform:rotate(${j?-7:7}deg)">${keys(h,0,1)}</div>`).join('')+'</div>'}
+function keys2d(p,sp){const{k,W,H}=p,g=.06;return `<div class="kb" style="aspect-ratio:${W}/${H}">`+k.map((c,i)=>{const a=i===0||c.w>=6||(sp&&c.y===4&&c.w>=2.25);
+ return `<i${a?' class="a"':''} style="left:${(c.x+g)/W*100}%;top:${(c.y+g)/H*100}%;width:${(c.w-2*g)/W*100}%;height:${(c.h-2*g)/H*100}%"></i>`}).join('')+'</div>'}
+function kb(id){const p=P[id];if(!p.h)return keys2d(p);return '<div class="alice">'+p.h.map((h,j)=>`<div style="flex:${h.W};transform:rotate(${j?-7:7}deg)">${keys2d(h,1)}</div>`).join('')+'</div>'}
 
-/* ---------- sound engine ---------- */
-const S={
- thock:{n:'Thock',ft:'lowpass',f:750,q:.8,g:.9,d:.045,th:150,tg:.55,u:.35,t:'Deep, muted and rounded. The sound most people chase.',e:'Lubed linears, PBT caps, foam-filled aluminum case'},
- creamy:{n:'Creamy',ft:'lowpass',f:1300,q:1,g:.7,d:.04,th:230,tg:.3,u:.3,t:'Smooth and soft-edged with no scratch.',e:'Factory-lubed linears, gasket mount, POM plate'},
- marbly:{n:'Marbly',ft:'bandpass',f:1700,q:1.3,g:1,d:.035,th:320,tg:.25,u:.4,t:'Crisp and rounded, like marbles tapping together.',e:'Tactiles with POM stems, polycarbonate case'},
- clack:{n:'Clack',ft:'bandpass',f:2900,q:1,g:1.1,d:.028,th:420,tg:.18,u:.55,t:'Bright, sharp and loud. Lively and energetic.',e:'ABS caps, unlubed linears, brass or steel plate'},
- click:{n:'Click',ft:'bandpass',f:2200,q:1.2,g:.6,d:.03,th:300,tg:.2,u:.3,click:1,t:'A crisp click on every press, old-school typewriter feel.',e:'Click-bar switches like Kailh Box Jade'},
- silent:{n:'Silent',ft:'lowpass',f:480,q:.7,g:.35,d:.03,th:120,tg:.18,u:.06,t:'Barely there. Safe for offices and late nights.',e:'Silent linears or tactiles with dampened stems'}
+const T={
+ entry:{n:'Entry',pr:'$75–$120',img:'img/entry.jpg',alt:'White 75% keyboard with blue and lavender keycaps',mat:'Plastic',d:'A plastic case with reliable switches and a durable keycap set.'},
+ mid:{n:'Mid',pr:'$175',img:'img/mid.jpg',fit:1,alt:'Three 75% keyboards in red, black and silver cases',mat:'Aluminum',d:'An upgraded case with better switches and keycaps for a fuller sound.'},
+ high:{n:'High end',pr:'$250–$350',img:'img/high-1.jpg',alt:'Cream 65% keyboard with colorful keycaps',mat:'Premium aluminum',d:'Rare switches, premium keycap sets and the most detailed tuning.'}
 };
-let ac,nb,out,cur='thock';
+const TK={entry:'e',mid:'m',high:'h'};
+const CASES=[
+ {id:'black',n:'Black',c:'#1e1e21',t:'emh'},{id:'white',n:'White',c:'#e6e6e3',t:'emh'},{id:'grey',n:'Grey',c:'#8c8e93',t:'e'},{id:'smoke',n:'Smoke',c:'#3d414a',t:'e'},
+ {id:'silver',n:'Silver',c:'#c3c5c9',t:'mh'},{id:'red',n:'Red',c:'#a7252c',t:'mh'},{id:'navy',n:'Navy',c:'#1f2752',t:'mh'},
+ {id:'pink',n:'Pink',c:'#e2a0b2',t:'h'},{id:'cream',n:'Cream',c:'#e5ddc9',t:'h'},{id:'lavender',n:'Lavender',c:'#a49ed5',t:'h'}];
+const SWS=[
+ {id:'red',n:'Linear',c:'Red',k:'linear',st:'#b71c1c',hs:'#e06666',s:'thock',t:'emh',d:'Smooth from top to bottom with no bump. Quiet and fast.'},
+ {id:'brown',n:'Tactile',c:'Brown',k:'tactile',st:'#6b3f1d',hs:'#a67c5b',s:'marbly',t:'emh',d:'A bump you can feel on every press. Great for typing.'},
+ {id:'blue',n:'Clicky',c:'Blue',k:'clicky',st:'#1e4fa8',hs:'#5b8fe0',s:'click',t:'emh',d:'A sharp bump with an audible click on every key.'},
+ {id:'green',n:'Clacky',c:'Green',k:'clacky',st:'#1e8a52',hs:'#4fbf86',s:'clack',t:'emh',d:'A firm linear with a bright, loud clack.'}];
+const KN={linear:'Linear',tactile:'Tactile',clicky:'Clicky',clacky:'Clacky'};
+const SWT={entry:'Every switch is hand lubed before it goes in.',mid:'Upgraded switches, hand lubed and tuned.',high:'High end builds use rare, hard-to-find switches in each style. The exact switch is confirmed when we meet.'};
+const PR=[
+ {n:'Cherry',t:'emh',sh:'cyl',tw:13,r:[[9.4,9],[8.2,5],[7.6,1],[8.6,-8]],d:'Low and sculpted. The enthusiast favorite with a deep sound.'},
+ {n:'OEM',t:'em',sh:'cyl',tw:12.6,r:[[11.9,10],[10.1,5],[9.5,1],[10.4,-8]],d:'The familiar shape from most prebuilt keyboards.'},
+ {n:'KAT',t:'mh',sh:'sph',tw:12.6,r:[[11.6,10],[10.2,5],[9.6,1],[10.6,-8]],d:'Medium height with gentle round dishes.'},
+ {n:'XDA',t:'mh',sh:'sph',tw:15,u:1,r:[[9.1,0],[9.1,0],[9.1,0],[9.1,0]],d:'Uniform rows with wide, flat tops.'},
+ {n:'SA',t:'h',sh:'sph',tw:11.5,r:[[14.6,12],[12.5,6],[12.4,0],[13.4,-10]],d:'Tall, retro and loud, with deep round dishes.'},
+ {n:'MT3',t:'h',sh:'sph',tw:11,r:[[14.2,13],[12.2,7],[11.6,1],[12.9,-11]],d:'Tall terminal-style caps with the deepest dish.'},
+ {n:'DSA',t:'h',sh:'sph',tw:12,u:1,r:[[7.6,0],[7.6,0],[7.6,0],[7.6,0]],d:'Low and uniform, so any cap fits any row.'}];
+const CW=[
+ {id:'carbon',n:'Carbon',g:'Classic',a:'#2b2b2e',m:'#19191b',x:'#f0f0f0',l:'#e8e8e8',t:'emh'},
+ {id:'snow',n:'Snowfield',g:'Classic',a:'#f2f2ef',m:'#c6c7cb',x:'#1d1d1d',l:'#222222',t:'emh'},
+ {id:'panda',n:'Panda',g:'Classic',a:'#f2f2f2',m:'#1b1b1b',x:'#1b1b1b',l:'#1b1b1b',t:'emh'},
+ {id:'beige',n:'Retro beige',g:'Classic',a:'#e7dfcb',m:'#a7a393',x:'#b3302b',l:'#2e2e2e',t:'emh'},
+ {id:'noir',n:'Blush noir',g:'Classic',a:'#1d1d1f',m:'#e8b4b8',x:'#e8b4b8',l:'#e8b4b8',t:'emh'},
+ {id:'term',n:'Terminal',g:'Classic',a:'#1a1a1a',m:'#262626',x:'#39d353',l:'#39d353',t:'emh'},
+ {id:'lav',n:'Lavender sky',g:'Pastel',a:'#f5f5f7',m:'#8eaedb',x:'#7a74c8',l:'#4f8fd6',t:'emh'},
+ {id:'rose',n:'Rose quartz',g:'Pastel',a:'#f4e8e7',m:'#3b3b3d',x:'#e7a2b0',l:'#3b3b3d',t:'emh'},
+ {id:'mint',n:'Mint cream',g:'Pastel',a:'#eef7f1',m:'#9fd8c0',x:'#5bb592',l:'#2f6b56',t:'emh'},
+ {id:'peach',n:'Peach soda',g:'Pastel',a:'#fff1e6',m:'#f7b79a',x:'#ef7b5b',l:'#8a3f2c',t:'emh'},
+ {id:'lilac',n:'Lilac haze',g:'Pastel',a:'#efeaf8',m:'#c7b8ea',x:'#9b85d6',l:'#4d3d7a',t:'emh'},
+ {id:'baby',n:'Baby blue',g:'Pastel',a:'#eef5fb',m:'#a9cbea',x:'#5b9bd5',l:'#1f4e79',t:'emh'},
+ {id:'lemon',n:'Lemon drop',g:'Pastel',a:'#fffbe8',m:'#f5e17a',x:'#f2c94c',l:'#5a4a10',t:'emh'},
+ {id:'pop',n:'Canvas pop',g:'Bold',a:'#efe8da',m:'#161616',x:'#f1c22f',l:'#d33a2c',t:'emh'},
+ {id:'neon',n:'Midnight neon',g:'Bold',a:'#2a2266',m:'#19173d',x:'#e2366c',l:'#38d3db',t:'emh'},
+ {id:'race',n:'Racing red',g:'Bold',a:'#f2f2f2',m:'#c4161c',x:'#111111',l:'#111111',t:'emh'},
+ {id:'ocean',n:'Ocean',g:'Bold',a:'#e8f1f6',m:'#1f4e79',x:'#f39c12',l:'#1f4e79',t:'emh'},
+ {id:'forest',n:'Forest',g:'Bold',a:'#e9e4d4',m:'#2f4f3a',x:'#c98b2b',l:'#2f4f3a',t:'emh'},
+ {id:'sunset',n:'Sunset',g:'Bold',a:'#ffe2c6',m:'#f28c52',x:'#c0392b',l:'#6b2b14',t:'emh'},
+ {id:'royal',n:'Royal',g:'Bold',a:'#1e2a5a',m:'#c9a64b',x:'#c9a64b',l:'#e9d9a6',t:'emh'},
+ {id:'gum',n:'Bubblegum',g:'Bold',a:'#ffd6e7',m:'#ff7eb6',x:'#7ad3ff',l:'#6b2b4a',t:'emh'},
+ {id:'graph',n:'Graphite',g:'Dark',a:'#3a3b3f',m:'#26272a',x:'#ff6b35',l:'#d8d8d8',t:'emh'},
+ {id:'deep',n:'Deep sea',g:'Dark',a:'#10243a',m:'#0b1726',x:'#2bb3c0',l:'#8ccfe0',t:'emh'},
+ {id:'plum',n:'Plum',g:'Dark',a:'#3b2240',m:'#251528',x:'#e0a3ff',l:'#e8d3f0',t:'emh'},
+ {id:'matcha',n:'Matcha night',g:'Dark',a:'#1f2a22',m:'#141c17',x:'#a8d672',l:'#cfe8b0',t:'emh'},
+ {id:'coffee',n:'Coffee',g:'Dark',a:'#4a3427',m:'#2e2019',x:'#d9b48f',l:'#f0e2d0',t:'emh'}];
+const BLANK={a:'#e2e2e2',m:'#c4c4c4',x:'#f7f7f7',l:'#8a8a8a'};
+const byId=(a,id)=>a.find(x=>x.id===id||x.n===id);
+const ok=(a,id,tier)=>{const x=byId(a,id);return x&&x.t.includes(TK[tier])};
+
+/* ================= sound ================= */
+const S={
+ thock:{ft:'lowpass',f:750,q:.8,g:.9,d:.045,th:150,tg:.55,u:.35},
+ creamy:{ft:'lowpass',f:1300,q:1,g:.7,d:.04,th:230,tg:.3,u:.3},
+ marbly:{ft:'bandpass',f:1700,q:1.3,g:1,d:.035,th:320,tg:.25,u:.4},
+ clack:{ft:'bandpass',f:2900,q:1,g:1.1,d:.028,th:420,tg:.18,u:.55},
+ click:{ft:'bandpass',f:2200,q:1.2,g:.6,d:.03,th:300,tg:.2,u:.3,click:1},
+ silent:{ft:'lowpass',f:480,q:.7,g:.35,d:.03,th:120,tg:.18,u:.06}};
+let ac,nb,out;
 function ctx(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;out=ac.createGain();out.gain.value=.55;out.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
 function burst(t,ft,f,q,g,dur){const s=ac.createBufferSource();s.buffer=nb;const fl=ac.createBiquadFilter();fl.type=ft;fl.frequency.value=f;fl.Q.value=q;const a=ac.createGain();a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(a);a.connect(out);s.start(t,Math.random()*.5,dur+.02)}
 function thump(t,f,g,dur){const os=ac.createOscillator();os.frequency.setValueAtTime(f,t);os.frequency.exponentialRampToValueAtTime(f*.5,t+dur);const a=ac.createGain();a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+dur);os.connect(a);a.connect(out);os.start(t);os.stop(t+dur+.03)}
-function play(id,w=1){try{ctx()}catch(e){return}const s=S[id];if(!s)return;
- const t=ac.currentTime+.005,m=w>=6?.68:w>=2?.88:1,v=1+(Math.random()-.5)*.12,f=s.f*m*v,c=s.click?.028:0;
+function play(id,w=1,fm=1){try{ctx()}catch(e){return}const s=S[id];if(!s)return;
+ const t=ac.currentTime+.005,m=(w>=6?.68:w>=2?.88:1)*fm,v=1+(Math.random()-.5)*.12,f=s.f*m*v,c=s.click?.028:0;
  if(s.click){burst(t,'highpass',4300*v,1,.9,.012);burst(t+.016,'bandpass',2700*v,2,.4,.02)}
  burst(t+c,s.ft,f,s.q,s.g,s.d);thump(t+c,s.th*m,s.tg,s.d*1.6);
  if(w>=6)burst(t+c+.012,'bandpass',900,3,.12,.05);
  const u=t+c+.075+Math.random()*.04;burst(u,s.ft,f*1.25,s.q,s.g*s.u,s.d*.7);if(s.click)burst(u,'highpass',3800,1,.45,.01)}
-function riff(id){[0,1,2,3,4,5,6,7].forEach(i=>setTimeout(()=>{play(id,i===4?6.25:1);flash()},i*115+Math.random()*40))}
+function soundOf(b){const sw=byId(SWS,b.sw);const pr=byId(PR,b.prof);let fm=1;if(b.tier==='entry')fm*=1.12;if(pr&&pr.r[2][0]>11)fm*=.85;return{id:sw?sw.s:'thock',fm}}
 
-/* ---------- hero board ---------- */
-const HL=['Esc','1','2','3','4','5','6','7','8','9','0','-','=','Backspace','Del','Tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\','PgUp','Caps','A','S','D','F','G','H','J','K','L',';',"'",'Enter','PgDn','Shift','Z','X','C','V','B','N','M',',','.','/','Shift','↑','End','Ctrl','Win','Alt','','Alt','Fn','Ctrl','←','↓','→'];
-$('#hero-kb').innerHTML=kb('s65',HL);
-const hk=[...document.querySelectorAll('#hero-kb i')];
-function press(i){const el=hk[i];if(!el)return;el.classList.add('p');setTimeout(()=>el.classList.remove('p'),110)}
-if(!reduce)[...'JKT KEEBS'].forEach((c,i)=>setTimeout(()=>{press(HL.indexOf(c===' '?'':c));flash()},150+i*80+385));
-$('#hero-kb').addEventListener('pointerdown',e=>{const el=e.target.closest('i');if(!el)return;const i=+el.dataset.i;press(i);play(cur,P.s65.k[i].w);flash()});
+/* ================= 3D engine ================= */
+const MAIN=[['Esc','1','2','3','4','5','6','7','8','9','0','-','=','Bksp'],['Tab','Q','W','E','R','T','Y','U','I','O','P','[',']','\\'],['Caps','A','S','D','F','G','H','J','K','L',';',"'",'Enter'],['Shift','Z','X','C','V','B','N','M',',','.','/','Shift'],['Ctrl','Win','Alt','','Alt','Fn','Menu','Ctrl']];
+const FL=['Esc','F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','PrtSc','Del','Home'];
+const NAV=['Del','PgUp','PgDn','End'];
+function hull(pts){pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(const p of pts.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))}
+function offset(poly,d){const n=poly.length,lines=[];let A=0;for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1]}const sg=A>0?1:-1;
+ for(let i=0;i<n;i++){const p=poly[i],q=poly[(i+1)%n],dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),nx=sg*dy/l,ny=-sg*dx/l;lines.push([p[0]+nx*d,p[1]+ny*d,dx,dy])}
+ return lines.map((L1,i)=>{const L0=lines[(i+n-1)%n];const den=L0[2]*L1[3]-L0[3]*L1[2];if(Math.abs(den)<1e-9)return[L1[0],L1[1]];const t=((L1[0]-L0[0])*L1[3]-(L1[1]-L0[1])*L1[2])/den;return[L0[0]+L0[2]*t,L0[1]+L0[3]*t]})}
 
-function chips(){$('#hero-snd').innerHTML=Object.keys(S).map(k=>`<button class="chip" data-s="${k}" aria-pressed="${k===cur}">${S[k].n}</button>`).join('');
- $('#snd-list').innerHTML=Object.keys(S).map(k=>`<button class="snd" data-s="${k}" aria-pressed="${k===cur}"><h3>${S[k].n}<span aria-hidden="true"></span></h3><p>${S[k].t}</p><small>${S[k].e}</small></button>`).join('')}
-chips();
-function setSound(k){cur=k;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;setSound(b.dataset.s);riff(b.dataset.s)});
+function buildModel(lay){const p=P[lay],keys=[];
+ const halves=p.h?p.h.map((h,j)=>({h,ox:j?p.h[0].W+1.5:0,rot:j?-7:7,lab:L[lay].lab[j]})):[{h:p,ox:0,rot:0}];
+ halves.forEach(hv=>{const h=hv.h,a=hv.rot*RAD,ca=Math.cos(a),sa=Math.sin(a),cx0=h.W/2,cy0=h.H/2;
+  const ys=[...new Set(h.k.map(c=>c.y))].sort((x,y)=>x-y),main=ys.slice(-5),hasF=ys.length>5;
+  const ks=h.k.map(c=>{const ux=c.x+c.w/2-cx0,uy=c.y+c.h/2-cy0;
+   return{X:(ux*ca-uy*sa+cx0+hv.ox)*U,Y:(ux*sa+uy*ca+cy0)*U,a,w:c.w,h:c.h,x:c.x,y:c.y,r:main.indexOf(c.y),lab:'',role:'a',p:0}});
+  ys.forEach((y,yi)=>{const row=ks.filter(k=>k.y===y).sort((m,n)=>m.x-n.x);const r=main.indexOf(y);
+   if(hv.lab){row.forEach((k,i)=>k.lab=(hv.lab[r]||[])[i]||'');return}
+   if(r<0){row.forEach((k,i)=>k.lab=FL[i]||'');return}
+   row.filter(k=>k.x<15).forEach((k,i)=>k.lab=(r===0&&i===0&&hasF)?'~':MAIN[r][i]??'');
+   row.filter(k=>k.x===15&&r<4&&r>=0).forEach(k=>k.lab=hasF&&r===0?'Home':NAV[r]);
+   if(r===4){const ar=row.filter(k=>k.w===1&&k.x<18.3).slice(-3);if(ar.length===3){['←','↓','→'].forEach((s,i)=>{ar[i].lab=s;ar[i].role='m'});
+    const up=ks.find(k=>k.r===3&&k.x===ar[1].x);if(up){up.lab='↑';up.role='m'}}}});
+  ks.forEach(k=>{if(k.lab==='Esc'||k.lab==='Enter'||k.w>=6||(hv.lab&&k.r===4&&k.w>=2.25))k.role='x';else if(k.role!=='m'&&(k.w>1||k.x>=15||(hv.lab&&hv.rot>0&&k.x===0)||(k.r===4&&k.w===1)))k.role='m'});
+  keys.push(...ks)});
+ const corners=k=>{const ca=Math.cos(k.a),sa=Math.sin(k.a),hw=k.w*U/2,hd=k.h*U/2;return[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([u,v])=>[k.X+u*ca-v*sa,k.Y+u*sa+v*ca])};
+ let pts=keys.flatMap(corners);const xs=pts.map(p=>p[0]),yy=pts.map(p=>p[1]),mx=(Math.min(...xs)+Math.max(...xs))/2,my=(Math.min(...yy)+Math.max(...yy))/2;
+ keys.forEach(k=>{k.X-=mx;k.Y-=my});pts=pts.map(p=>[p[0]-mx,p[1]-my]);
+ const bx=[Math.min(...pts.map(p=>p[0])),Math.min(...pts.map(p=>p[1])),Math.max(...pts.map(p=>p[0])),Math.max(...pts.map(p=>p[1]))],hl=[[bx[0],bx[1]],[bx[2],bx[1]],[bx[2],bx[3]],[bx[0],bx[3]]],outer=offset(hl,10),inner=offset(hl,1.2);
+ const R=Math.max(...outer.map(p=>Math.hypot(p[0],p[1])));
+ return{keys,outer,inner,R}}
+const MC={};const model=lay=>MC[lay]||(MC[lay]=buildModel(lay));
 
-const KM={Escape:'Esc',CapsLock:'Caps',Control:'Ctrl',Meta:'Win',Delete:'Del',PageUp:'PgUp',PageDown:'PgDn',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',' ':''};
+const hexc={};function rgb(h){return hexc[h]||(hexc[h]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)))}
+const lum=h=>{const c=rgb(h);return(.299*c[0]+.587*c[1]+.114*c[2])/255};
+const LV=(()=>{const v=[-.35,-.62,.72],l=Math.hypot(...v);return v.map(x=>x/l)})();
+function shade(h,n,boost=0){const c=rgb(h),d=Math.max(0,n[0]*LV[0]+n[1]*LV[1]+n[2]*LV[2]),k=.4+.6*d+boost;return`rgb(${c.map(x=>Math.min(255,x*k|0)).join(',')})`}
+
+function makeView(cv,getB,opts){
+ const V={cv,c:cv.getContext('2d'),yaw:opts.yaw,pitch:opts.pitch,base:opts.yaw,user:0,w:0,h:0,dpr:1,fit:null,polys:[],live:true,last:-1,getB};
+ const ro=new ResizeObserver(()=>{V.dpr=Math.min(devicePixelRatio||1,2);V.w=cv.clientWidth;V.h=cv.clientHeight;cv.width=V.w*V.dpr;cv.height=V.h*V.dpr;V.fit=null;V.dirty=1});ro.observe(cv);
+ const io=new IntersectionObserver(e=>{V.live=e[0].isIntersecting});io.observe(cv);
+ let dn=null;
+ cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,yaw:V.yaw,pitch:V.pitch,m:0};cv.setPointerCapture?.(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!dn)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(Math.hypot(dx,dy)>5)dn.m=1;if(!dn.m)return;
+  V.user=1;V.yaw=dn.yaw+dx*.35;if(e.pointerType==='mouse')V.pitch=Math.max(20,Math.min(88,dn.pitch-dy*.3));V.dirty=1});
+ const up=e=>{if(!dn)return;if(!dn.m){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  for(let i=V.polys.length-1;i>=0;i--){const [k,ps]=V.polys[i];if(ps.some(p=>inPoly(x,y,p))){V.press(k);break}}}dn=null};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>dn=null);
+ V.press=k=>{k.p=performance.now();V.dirty=1;const s=soundOf(V.getB());play(s.id,k.w,s.fm);flash()};
+ VIEWS.push(V);return V}
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if(((p[i][1]>y)!=(p[j][1]>y))&&(x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0]))c=!c}return c}
+const VIEWS=[];
+
+function draw(V,now){const b=V.getB(),c=V.c,M=model(b.layout||'s65');if(!V.w)return;
+ const pr=byId(PR,b.prof),cw=byId(CW,b.cw),cs=byId(CASES,b.case),sw=byId(SWS,b.sw),caps=pr,cwc=cw||BLANK,bp=!cs;
+ const yw=V.yaw*RAD,pt=V.pitch*RAD,cy=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pt),sp=Math.sin(pt),tl=6*RAD,ct=Math.cos(tl),st=Math.sin(tl),D=M.R*3.4;
+ const rot=(x,y,z)=>{const y0=y*ct+z*st,z0=z*ct-y*st;const x1=x*cy-y0*sy,y1=x*sy+y0*cy;return[x1,y1*sp-z0*cp,y1*cp+z0*sp]};
+ const rn=n=>{const y0=n[1]*ct+n[2]*st,z0=n[2]*ct-n[1]*st;const x1=n[0]*cy-y0*sy,y1=n[0]*sy+y0*cy;return[x1,y1*sp-z0*cp,y1*cp+z0*sp]};
+ if(!V.fit||V.fit.lay!==(b.layout||'s65')){let a=[1e9,1e9,-1e9,-1e9];const yw0=V.yaw;
+  for(const yv of [V.base-14,V.base+14]){const cy2=Math.cos(yv*RAD),sy2=Math.sin(yv*RAD);
+   for(const p of M.outer)for(const z of[-12,22]){const y0=p[1]*ct+z*st,z0=z*ct-p[1]*st,x1=p[0]*cy2-y0*sy2,y1=p[0]*sy2+y0*cy2,X=x1,Y=y1*sp-z0*cp,Z=y1*cp+z0*sp,s=D/(D-Z);a=[Math.min(a[0],X*s),Math.min(a[1],Y*s),Math.max(a[2],X*s),Math.max(a[3],Y*s)]}}
+  const f=Math.min(V.w*.94/(a[2]-a[0]),V.h*.9/(a[3]-a[1]));V.fit={lay:b.layout||'s65',f,ox:V.w/2-(a[0]+a[2])/2*f,oy:V.h/2-(a[1]+a[3])/2*f}}
+ const{f,ox,oy}=V.fit;
+ const pj=(x,y,z)=>{const r=rot(x,y,z),s=D/(D-r[2]);return[r[0]*s*f+ox,r[1]*s*f+oy,r[2]]};
+ c.setTransform(V.dpr,0,0,V.dpr,0,0);c.clearRect(0,0,V.w,V.h);c.lineJoin='round';
+ const poly=(ps,fill,stroke)=>{c.beginPath();ps.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill()}c.strokeStyle=stroke||fill;c.lineWidth=stroke?1:.6;c.stroke()};
+ const vis=(w,n)=>{const r=rn(n),cn=rot(...w);return r[0]*(0-cn[0])+r[1]*(0-cn[1])+r[2]*(D-cn[2])>0};
+ // case
+ const zb=-12,zr=4.5,ccol=cs?cs.c:'#121212',wire=bp?'rgba(255,255,255,.5)':null;
+ const O=M.outer,I=M.inner,n=O.length;
+ const side=[];for(let i=0;i<n;i++){const a=O[i],q=O[(i+1)%n],mxp=[(a[0]+q[0])/2,(a[1]+q[1])/2,(zb+zr)/2];const nn=[q[1]-a[1],-(q[0]-a[0]),0];const l=Math.hypot(nn[0],nn[1]);let nv=[nn[0]/l,nn[1]/l,0];if(nv[0]*mxp[0]+nv[1]*mxp[1]<0)nv=[-nv[0],-nv[1],0];
+  if(vis(mxp,nv))side.push({z:rot(...mxp)[2],ps:[pj(a[0],a[1],zb),pj(q[0],q[1],zb),pj(q[0],q[1],zr),pj(a[0],a[1],zr)],col:shade(ccol,rn(nv))})}
+ side.sort((m,k)=>m.z-k.z).forEach(s=>poly(s.ps,s.col,wire));
+ c.beginPath();O.forEach((p,i)=>{const q=pj(p[0],p[1],zr);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();I.forEach((p,i)=>{const q=pj(p[0],p[1],zr);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();
+ c.fillStyle=shade(ccol,rn([0,0,1]),.05);c.fill('evenodd');if(wire){c.strokeStyle=wire;c.lineWidth=1;c.stroke()}
+ for(let i=0;i<I.length;i++){const a=I[i],q=I[(i+1)%I.length],mxp=[(a[0]+q[0])/2,(a[1]+q[1])/2,zr/2];const nn=[q[1]-a[1],-(q[0]-a[0])];const l=Math.hypot(...nn);let nv=[nn[0]/l,nn[1]/l,0];if(nv[0]*mxp[0]+nv[1]*mxp[1]>0)nv=[-nv[0],-nv[1],0];
+  if(vis(mxp,nv))poly([pj(a[0],a[1],0),pj(q[0],q[1],0),pj(q[0],q[1],zr),pj(a[0],a[1],zr)],shade(ccol,rn(nv),-.1),wire)}
+ poly(I.map(p=>pj(p[0],p[1],0)),bp?'#0d0d0d':'#232325',wire);
+ // keys
+ const ks=M.keys.map(k=>({k,z:rot(k.X,k.Y,8)[2]})).sort((m,q)=>m.z-q.z);V.polys=[];
+ const tn=now;
+ for(const{k}of ks){const ca=Math.cos(k.a),sa=Math.sin(k.a),dz=k.p&&tn-k.p<160?-3*Math.sin(Math.PI*(tn-k.p)/160):0;if(dz)V.dirty=1;
+  const W=(u,v,z)=>[k.X+u*ca-v*sa,k.Y+u*sa+v*ca,z];
+  const box=(bw,bd,tw,td,z0,z1,zf,col,bst=0)=>{const b4=[W(-bw/2,-bd/2,z0),W(bw/2,-bd/2,z0),W(bw/2,bd/2,z0),W(-bw/2,bd/2,z0)],t4=[W(-tw/2,-td/2,z1),W(tw/2,-td/2,z1),W(tw/2,td/2,zf),W(-tw/2,td/2,zf)];
+   const ctr=[k.X,k.Y,(z0+z1)/2],fs=[t4,[b4[0],b4[1],t4[1],t4[0]],[b4[1],b4[2],t4[2],t4[1]],[b4[2],b4[3],t4[3],t4[2]],[b4[3],b4[0],t4[0],t4[3]]],out=[];
+   fs.forEach((fc,i)=>{const e1=fc[1].map((x,j)=>x-fc[0][j]),e2=fc[3].map((x,j)=>x-fc[0][j]);let nv=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];const l=Math.hypot(...nv);nv=nv.map(x=>x/l);
+    const cen=[0,1,2].map(j=>(fc[0][j]+fc[1][j]+fc[2][j]+fc[3][j])/4);if((cen[0]-ctr[0])*nv[0]+(cen[1]-ctr[1])*nv[1]+(cen[2]-ctr[2])*nv[2]<0)nv=nv.map(x=>-x);
+    if(vis(cen,nv)){const ps=fc.map(q=>pj(...q));poly(ps,shade(col,rn(nv),i===0?bst:0));out.push(ps)}});return out};
+  let ps=[];
+  if(caps){const[hh,tilt]=pr.r[k.r<0?0:Math.min(k.r,3)],ins=(18-pr.tw)/2,bw=k.w*U-1.4,bd=k.h*U-1.4,tw=bw-2*ins,td=bd-1.8*ins,z0=6.6+dz,zc=z0+hh,kk=td/2*Math.tan(tilt*RAD);
+   const col=k.role==='x'?cwc.x:k.role==='m'?cwc.m:cwc.a;
+   ps=box(bw,bd,tw,td,z0,zc+kk,zc-kk,col,.04);
+   if(k.lab&&ps[0]){const t4=[W(-tw/2,-td/2,zc+kk),W(tw/2,-td/2,zc+kk),W(-tw/2,td/2,zc-kk)].map(q=>pj(...q));const ax=[t4[1][0]-t4[0][0],t4[1][1]-t4[0][1]],bx=[t4[2][0]-t4[0][0],t4[2][1]-t4[0][1]];
+    if(Math.hypot(...ax)>9){const bg=col,lc=lum(bg)>.55?(lum(cwc.l)<.5?cwc.l:'#222'):(lum(cwc.l)>.45?cwc.l:'#eee');
+     c.setTransform(V.dpr*ax[0]/tw,V.dpr*ax[1]/tw,V.dpr*bx[0]/td,V.dpr*bx[1]/td,V.dpr*t4[0][0],V.dpr*t4[0][1]);c.fillStyle=lc;c.textBaseline='top';
+     c.font=`700 ${k.lab.length>1?2.5:4}px Archivo,sans-serif`;c.fillText(k.lab,1.5,1.3);c.setTransform(V.dpr,0,0,V.dpr,0,0)}}}
+  else if(sw){ps=box(14,14,12.6,12.6,0,5.5,5.5,sw.hs);ps.push(...box(4.2,1.4,4.2,1.4,5.5,9.5+dz,9.5+dz,sw.st,.05),...box(1.4,4.2,1.4,4.2,5.5,9.5+dz,9.5+dz,sw.st,.05))}
+  else{const h=[W(-7,-7,.1),W(7,-7,.1),W(7,7,.1),W(-7,7,.1)].map(q=>pj(...q));poly(h,'#050505',bp?'rgba(255,255,255,.18)':null);ps=[h]}
+  V.polys.push([k,ps])}
+}
+function frame(now){for(const V of VIEWS){if(!V.live)continue;
+ if(!reduce&&!V.user){V.yaw=V.base+Math.sin(now/3200)*7;V.dirty=1}
+ if(V.dirty){V.dirty=0;draw(V,now)}}
+ requestAnimationFrame(frame)}
+
+/* ================= state ================= */
+const KEY='jkt-build-v1';
+let B={tier:null,layout:null,case:null,sw:null,prof:null,cw:null,step:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')B={...B,...s}}catch(e){}
+B.step=0;if(B.sw&&!SWS.some(x=>x.id===B.sw))B.sw=null;if(B.cw&&!CW.some(x=>x.id===B.cw))B.cw=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}};
+const STEPS=[['tier','Tier'],['layout','Layout'],['case','Case'],['sw','Switches'],['prof','Keycaps'],['cw','Colors'],['rev','Review']];
+const done=k=>k==='rev'?false:!!B[k];
+const reach=()=>{let i=0;while(i<6&&done(STEPS[i][0]))i++;return i};
+function setTier(t){B.tier=t;if(B.case&&!ok(CASES,B.case,t))B.case=null;if(B.sw&&!ok(SWS,B.sw,t))B.sw=null;if(B.prof&&!ok(PR,B.prof,t))B.prof=null;if(B.cw&&!ok(CW,B.cw,t))B.cw=null}
+
+/* option visuals */
+const X=t=>12+t/4*176,Y=f=>58-f/80*50;
+const CUR={linear:[[0,0],[0.02,35],[2,45],[3.6,55],[3.9,62],[4,80]],tactile:[[0,0],[0.02,40],[0.4,60],[0.9,68],[1.4,47],[2,50],[3.6,62],[4,80]],clicky:[[0,0],[0.02,45],[1.4,62],[1.6,72],[1.75,40],[2.2,50],[3.6,62],[4,80]],silent:[[0,0],[0.02,35],[2,44],[3.2,50],[3.6,56],[3.85,66],[3.95,80]],clacky:[[0,0],[0.02,45],[2,55],[3.6,65],[3.9,72],[4,80]]};
+const curve=k=>`<svg viewBox="0 0 200 64" aria-hidden="true"><line x1="12" y1="58" x2="190" y2="58" stroke="#444"/><polyline points="${CUR[k].map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`;
+function capSvg(p){const c=(x,h,t)=>{const ins=(18-p.tw)/2,kk=p.tw/2*Math.tan(t*RAD),hl=h+kk,hr=h-kk,xl=x+ins,xr=x+18-ins,my=-(hl+hr)/2+(p.sh==='sph'?1.3:0);
+ return`<path d="M${x} 0 L${xl} ${-hl} Q${(xl+xr)/2} ${my} ${xr} ${-hr} L${x+18} 0 Z" fill="#1a1a1a" stroke="#888" stroke-width=".4"/><path d="M${xl} ${-hl} Q${(xl+xr)/2} ${my} ${xr} ${-hr}" fill="none" stroke="#fff" stroke-width=".8"/>`};
+ return`<svg viewBox="-3 -18 90 20" aria-hidden="true">${p.r.map((r,i)=>c(i*22,r[0],r[1])).join('')}</svg>`}
+
+/* ================= UI ================= */
+function stepper(){const rc=reach();$('#steps').innerHTML=STEPS.map(([k,n],i)=>`<button data-go="${i}"${i===B.step?' aria-current="step"':''}${done(k)?' class="done"':''}${i>rc?' disabled':''}>${n}</button>`).join('')}
+function vcap(){const t=T[B.tier],cs=byId(CASES,B.case),sw=byId(SWS,B.sw),pr=byId(PR,B.prof),cw=byId(CW,B.cw);
+ $('#vcap').innerHTML=`<b class="pr">${t?t.pr:'Pick a tier'}</b>`+[t&&t.n,B.layout&&L[B.layout].n,cs&&cs.n+' case',sw&&sw.c+' '+sw.n.toLowerCase(),pr&&pr.n,cw&&cw.n].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}
+const opt=(attr,val,on,inner)=>`<button class="opt" ${attr}="${esc(val)}" aria-pressed="${on}">${inner}</button>`;
+const nav=(back,next)=>`<div class="nav2">${back?'<button class="chip" data-nav="-1">Back</button>':''}${next?`<button class="chip w" data-nav="1"${done(STEPS[B.step][0])?'':' disabled'}>${next}</button>`:''}</div>`;
+function panel(){const s=B.step,tk=TK[B.tier];let h='';
+ if(s===0){h=`<h3>Choose your tier</h3><p>The tier sets the price and which parts you can pick. Any layout costs the same.</p><div class="opts tiers">`+
+  Object.entries(T).map(([k,t])=>opt('data-tier',k,B.tier===k,`<img src="${t.img}" alt="${esc(t.alt)}"${t.fit?' class="fit"':''}><div class="row"><b>${t.n}</b><b>${t.pr}</b></div><small>${t.d}</small>`)).join('')+`</div>`+nav(0,'Next: layout')}
+ if(s===1){h=`<h3>Pick a layout</h3><p>Same price in every layout.</p><div class="opts">`+
+  Object.keys(L).map(k=>opt('data-layout',k,B.layout===k,`<div class="pv">${kb(k)}</div><div class="row"><b>${L[k].n}</b><small>${P[k].k.length} keys</small></div><small>${L[k].d}</small>`)).join('')+`</div>`+nav(1,'Next: case')}
+ if(s===2){h=`<h3>Case color</h3><p>${T[B.tier].mat} case${B.tier==='high'?', with extra colors only in this tier':''}.</p><div class="opts sw2">`+
+  CASES.filter(x=>x.t.includes(tk)).map(x=>opt('data-case',x.id,B.case===x.id,`<span class="dot" style="background:${x.c}"></span><b>${x.n}</b>`)).join('')+`</div>`+nav(1,'Next: switches')}
+ if(s===3){h=`<h3>Switches</h3><p>${SWT[B.tier]} Pick a style; the switches show up on the model in their color.</p><div class="opts sw">`+
+  SWS.map(x=>opt('data-sw',x.id,B.sw===x.id,`${curve(x.k)}<div class="row"><b><i class="sd" style="background:${x.hs};border-color:${x.st}"></i>${x.c} · ${x.n}</b></div><small>${x.d}</small><span class="hear" data-hear="${x.s}" role="button" tabindex="0">Hear it</span>`)).join('')+`</div>`+nav(1,'Next: keycaps')}
+ if(s===4){h=`<h3>Keycap profile</h3><p>The shape and height of each key.${B.tier==='high'?' High end builds use premium keycap sets.':''} The caps go on the model in plain white until you pick colors.</p><div class="opts">`+
+  PR.filter(x=>x.t.includes(tk)).map(x=>opt('data-prof',x.n,B.prof===x.n,`${capSvg(x)}<div class="row"><b>${x.n}</b><small>${x.u?'Uniform':'Sculpted'}</small></div><small>${x.d}</small>`)).join('')+`</div>`+nav(1,'Next: colors')}
+ if(s===5){h=`<h3>Keycap colors</h3><p>${CW.length} colorways. Tap one to see it on your board.</p>`+
+  [...new Set(CW.map(x=>x.g))].map(g=>`<h4 class="sub">${g}</h4><div class="opts sw2">`+CW.filter(x=>x.g===g).map(x=>opt('data-cw',x.id,B.cw===x.id,`<span class="cws"><i style="background:${x.a}"></i><i style="background:${x.m}"></i><i style="background:${x.x}"></i><i style="background:${x.l}"></i></span><b>${x.n}</b>`)).join('')+`</div>`).join('')+nav(1,'Review build')}
+ if(s===6){const t=T[B.tier];h=`<h3>Your build</h3><div class="big">${t.pr}</div><p class="note" style="margin:0 0 16px">${B.tier==='mid'?'Fixed price.':'The final price within this range is confirmed when we meet.'}</p><dl class="sum">`+
+  summary().map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+`<dt>Included</dt><dd>Hand-lubed switches, internal modding, sound tuning</dd></dl>
+  <div class="nav2"><button class="chip" data-nav="-1">Back</button><button class="chip" id="hear-b">Hear your build</button><button class="chip w" id="copy-b">Copy build summary</button></div>
+  <div id="status" role="status"></div><textarea id="copy-out" readonly hidden aria-label="Build summary"></textarea>
+  <div class="nav2"><button class="chip" id="reset-b">Start over</button></div>`}
+ $('#panel').innerHTML=h;stepper();vcap()}
+function summary(){const cs=byId(CASES,B.case),sw=byId(SWS,B.sw);return[['Tier',T[B.tier].n+' ('+T[B.tier].pr+')'],['Layout',L[B.layout].n],['Case',cs.n+' '+T[B.tier].mat.toLowerCase()],['Switches',sw.c+' '+sw.n.toLowerCase()],['Keycaps',B.prof+' profile'],['Colors',byId(CW,B.cw).n]]}
+function go(i){B.step=Math.max(0,Math.min(i,reach()));save();panel();const mob=matchMedia('(max-width:900px)').matches,el=mob?$('#panel'):$('#steps'),top=el.getBoundingClientRect().top;
+ if(mob||top<60)scrollTo({top:top+scrollY-(mob?68+$('.view').offsetHeight:76),behavior:reduce?'auto':'smooth'})}
+function changed(){save();bv.dirty=1;$$('#panel .opt').forEach(b=>{const a=b.attributes[1];const k=a.name.slice(5);b.setAttribute('aria-pressed',(k==='prof'?B.prof:B[k])===a.value)});
+ const nx=$('#panel [data-nav="1"]');if(nx)nx.disabled=!done(STEPS[B.step][0]);stepper();vcap()}
+
+$('#panel').addEventListener('click',e=>{
+ const h=e.target.closest('[data-hear]');if(h){e.stopPropagation();riff(h.dataset.hear,1);return}
+ const b=e.target.closest('.opt');if(b){const a=b.attributes[1],k=a.name.slice(5),v=a.value;
+  if(k==='tier'){setTier(v);changed();return}if(k==='layout'){B.layout=v;bv.fit=null;changed();return}
+  B[k]=v;changed();if(k==='sw'||k==='cw'||k==='prof'){const s=soundOf(B);play(s.id,1,s.fm)}if(k==='cw'||k==='sw')tag(k);return}
+ const n=e.target.closest('[data-nav]');if(n){go(B.step+ +n.dataset.nav);return}
+ if(e.target.id==='hear-b'){riffB();return}
+ if(e.target.id==='reset-b'){B={tier:null,layout:null,case:null,sw:null,prof:null,cw:null,step:0};changed();bv.fit=null;panel();return}
+ if(e.target.id==='copy-b'){const txt='JKT Keebs build\n'+summary().map(r=>r[0]+': '+r[1]).join('\n')+'\nIncludes hand-lubed switches, internal modding and sound tuning.';
+  const st=$('#status'),ta=$('#copy-out');const fb=()=>{ta.hidden=false;ta.value=txt;ta.focus();ta.select();st.textContent='Copy the summary below and send it to jkompa01@gmail.com or text 610-849-3625.'};
+  try{navigator.clipboard.writeText(txt).then(()=>{st.textContent='Copied. Paste it in an email to jkompa01@gmail.com or a text to 610-849-3625.'},fb)}catch(err){fb()}}});
+$('#panel').addEventListener('keydown',e=>{const h=e.target.closest('[data-hear]');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();riff(h.dataset.hear,1)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=b.textContent;
+ const okc=()=>{b.textContent='Copied';setTimeout(()=>b.textContent=t,1500)};try{navigator.clipboard.writeText(b.dataset.copy).then(okc,()=>{b.textContent=b.dataset.copy})}catch(err){b.textContent=b.dataset.copy}});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)go(+b.dataset.go)});
+
+let tt;function tag(k){const el=$('#vtag');if(k==='cw'){const x=byId(CW,B.cw);el.innerHTML=`<span class="cws"><i style="background:${x.a}"></i><i style="background:${x.m}"></i><i style="background:${x.x}"></i></span>${esc(x.n)}`}
+ else{const x=byId(SWS,B.sw);el.innerHTML=`<i class="sd" style="background:${x.hs};border-color:${x.st};margin:0 0 0 8px"></i>${x.c} ${x.n.toLowerCase()} switches`}
+ el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)}
+function riff(id,fm){[0,1,2,3,4,5,6,7].forEach(i=>setTimeout(()=>{play(id,i===4?6.25:1,fm);flash()},i*115+Math.random()*40))}
+function riffB(){const ks=model(B.layout||'s65').keys.filter(k=>k.role==='a');const s=soundOf(B);
+ [0,1,2,3,4,5,6,7,8].forEach(i=>setTimeout(()=>{const k=i===5?model(B.layout||'s65').keys.find(q=>q.w>=6||(q.role==='x'&&q.r===4))||ks[0]:ks[(Math.random()*ks.length)|0];bv.press(k)},i*115+Math.random()*40))}
+
+/* ================= views ================= */
+const SHOW=[{tier:'entry',layout:'s75',case:'white',sw:'red',prof:'OEM',cw:'lav'},{tier:'mid',layout:'s65',case:'red',sw:'brown',prof:'Cherry',cw:'beige'},{tier:'high',layout:'alice',case:'black',sw:'blue',prof:'SA',cw:'neon'}];
+let si=0;
+const hv=makeView($('#hero3d'),()=>SHOW[si],{yaw:-16,pitch:48});
+const bv=makeView($('#build3d'),()=>B,{yaw:-14,pitch:52});
+function heroLab(){const s=SHOW[si];$('#hero-lab').textContent=`${T[s.tier].n} · ${L[s.layout].n} · ${byId(CASES,s.case).n} case · ${byId(SWS,s.sw).c} ${byId(SWS,s.sw).n.toLowerCase()} · ${s.prof} ${byId(CW,s.cw).n}`}
+heroLab();
+if(!reduce)setInterval(()=>{if(hv.user)return;si=(si+1)%SHOW.length;hv.fit=null;hv.dirty=1;heroLab()},7000);
+panel();
+requestAnimationFrame(frame);
+
+const KM={Escape:'Esc',CapsLock:'Caps',Control:'Ctrl',Meta:'Win',Delete:'Del',PageUp:'PgUp',PageDown:'PgDn',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Backspace:'Bksp',' ':''};
 const SH='!@#$%^&*()_+{}|:"<>?',BS="1234567890-=[]\\;',./";
-document.addEventListener('keydown',e=>{if(e.repeat||e.target.type==='file')return;let l=KM[e.key];
+function target(){const r=$('#build3d').getBoundingClientRect();return r.bottom>0&&r.top<innerHeight?bv:hv}
+document.addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.target.tagName==='TEXTAREA')return;let l=KM[e.key];
  if(l===undefined){l=e.key.length===1?e.key.toUpperCase():e.key;const j=SH.indexOf(e.key);if(j>-1)l=BS[j]}
- const i=HL.indexOf(l);if(i>-1)press(i);play(cur,i>-1?P.s65.k[i].w:1);flash();
+ const V=target(),ks=model(V.getB().layout||'s65').keys;let k=l===''?ks.find(q=>q.w>=6||(q.role==='x'&&q.r===4)):ks.find(q=>q.lab===l);
+ if(!k)k=ks[(l.charCodeAt(0)*7)%ks.length];V.press(k);
  if(e.key===' '&&(e.target===document.body||e.target===document.documentElement))e.preventDefault()});
+if(!reduce)[...'JKT KEEBS'].forEach((ch,i)=>setTimeout(()=>{const ks=model(SHOW[0].layout).keys;const k=ch===' '?ks.find(q=>q.w>=6):ks.find(q=>q.lab===ch);if(k){k.p=performance.now();hv.dirty=1;flash()}},150+i*80+385));
 
-$('#rec-in').addEventListener('change',e=>{for(const f of e.target.files){const d=document.createElement('div');const n=document.createElement('span');n.textContent=f.name;const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(f);d.append(n,a);$('#recs').append(d)}e.target.value=''});
-
-/* ---------- boards ---------- */
-const T=[
- {n:'Entry',pr:'$75–$120',s:'creamy',img:[['img/entry.jpg','White 75% keyboard with blue and lavender keycaps and a volume knob']],f:['Plastic case','Reliable switches and a durable keycap set','A great first custom board']},
- {n:'Mid',pr:'$175',s:'thock',img:[['img/mid.jpg','Three 75% keyboards in red, black and silver cases with RGB underglow',1]],f:['Upgraded case, switches and keycaps','Fuller, more refined sound and feel','The best value for most people']},
- {n:'High end',pr:'$250–$350',s:'marbly',top:1,img:[['img/high-1.jpg','Cream 65% keyboard with colorful, playful keycaps'],['img/high-2.jpg','Pink 65% keyboard with purple and navy keycaps beside a navy board']],f:['Rare and hard-to-find switches','Premium keycap sets','Top-quality cases and the most detailed tuning']}
-];
-$('#tier-list').innerHTML=T.map((t,i)=>`<article class="card${t.top?' top':''}">
- <div class="shots" id="sh${i}" tabindex="0" aria-label="${t.n} tier photos">${t.img.map(m=>`<img src="${m[0]}" alt="${esc(m[1])}"${m[2]?' class="fit"':''} loading="lazy">`).join('')}</div>
- ${t.img.length>1?`<div class="dots" data-for="sh${i}">${t.img.map((m,j)=>`<button aria-label="Photo ${j+1}" aria-current="${j===0}" data-j="${j}"></button>`).join('')}</div>`:''}
- <div class="hd"><h3>${t.n}</h3><span class="pr">${t.pr}</span></div>
- <ul>${t.f.map(x=>`<li>${x}</li>`).join('')}</ul>
- <button class="chip" data-hear="${t.s}">Hear an example</button></article>`).join('');
-$('#tier-list').addEventListener('click',e=>{const b=e.target.closest('[data-hear]');if(b)riff(b.dataset.hear);
- const d=e.target.closest('.dots button');if(d){const sh=document.getElementById(d.parentNode.dataset.for);sh.scrollTo({left:sh.clientWidth*d.dataset.j,behavior:'smooth'})}});
-document.querySelectorAll('.shots').forEach(sh=>{
- sh.addEventListener('scroll',()=>{const j=Math.round(sh.scrollLeft/sh.clientWidth);document.querySelectorAll(`[data-for="${sh.id}"] button`).forEach((b,k)=>b.setAttribute('aria-current',k===j))},{passive:true});
- sh.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();sh.scrollBy({left:(e.key==='ArrowRight'?1:-1)*sh.clientWidth,behavior:'smooth'})}})});
-const LM=['s60','s65','s75','full','alice'];
-
-/* ---------- keycap profiles ---------- */
-const PR=[
- {n:'Cherry',sh:'cyl',tw:13,r:[[9.4,9],[8.2,5],[7.6,1],[8.6,-8]],d:'Low and sculpted. The enthusiast default, and the profile most premium sets use.',f:['Cylindrical top, curved side to side','Comfortable for long typing','Deeper, thockier sound than taller caps']},
- {n:'OEM',sh:'cyl',tw:12.6,r:[[11.9,10],[10.1,5],[9.5,1],[10.4,-8]],d:'What comes on most prebuilt keyboards. A little taller than Cherry.',f:['Cylindrical top','Familiar feel for most people','Slightly higher-pitched than Cherry']},
- {n:'SA',sh:'sph',tw:11.5,r:[[14.6,12],[12.5,6],[12.4,0],[13.4,-10]],d:'Tall, heavily sculpted and retro, with deep round dishes.',f:['Spherical top cups the fingertip','Vintage terminal look','Loud, deep and hollow sound']},
- {n:'MT3',sh:'sph',tw:11,r:[[14.2,13],[12.2,7],[11.6,1],[12.9,-11]],d:'Tall and deeply dished, modeled on 1970s terminal keyboards.',f:['Deepest dish of the group','Very guided, cozy feel','Rich, muffled thock']},
- {n:'KAT',sh:'sph',tw:12.6,r:[[11.6,10],[10.2,5],[9.6,1],[10.6,-8]],d:'A middle ground: medium height with gentle spherical dishes.',f:['Spherical but shallow dish','Easy to get used to','Balanced, muted sound']},
- {n:'DSA',sh:'sph',tw:12,u:1,r:[[7.6,0],[7.6,0],[7.6,0],[7.6,0]],d:'Low and uniform. Every row is the same, so any cap fits anywhere.',f:['Flat rows, spherical dish','Great for ortholinear boards','Light, clacky sound']},
- {n:'XDA',sh:'sph',tw:15,u:1,r:[[9.1,0],[9.1,0],[9.1,0],[9.1,0]],d:'Uniform with an extra-wide flat top. A soft, modern look.',f:['Wide surface, shallow dish','Easy to rearrange keys','Muted, poppy sound']}
-];
-let pi=0;
-$('#prof-tabs').innerHTML=PR.map((p,i)=>`<button class="chip" data-p="${i}" aria-pressed="${i===0}">${p.n}</button>`).join('');
-function cap(x,h,t,tw,sh){const ins=(18-tw)/2,k=tw/2*Math.tan(t*Math.PI/180),hl=h+k,hr=h-k,xl=x+ins,xr=x+18-ins,mx=(xl+xr)/2,my=-(hl+hr)/2+(sh==='sph'?1.3:0);
- const top=`M${xl} ${-hl} Q${mx} ${my} ${xr} ${-hr}`;
- return `<path d="M${x} 0 L${xl} ${-hl} ${top.slice(top.indexOf('Q'))} L${x+18} 0 Z" fill="#141414" stroke="#8a8a8a" stroke-width=".3" stroke-linejoin="round"/>
- <path d="M${x+18} 0 L${xr} ${-hr} L${xr-1.2} ${-hr+1.6} L${x+16.6} 0 Z" fill="#0b0b0b"/>
- <path d="${top}" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round"/>`}
-function drawProf(){const p=PR[pi];
- $('#prof-svg').innerHTML=`<line x1="-3" y1="0" x2="87" y2="0" stroke="#444" stroke-width=".3"/>`+p.r.map((r,i)=>cap(i*22,r[0],r[1],p.tw,p.sh)+`<text x="${i*22+9}" y="5" fill="#9b9b9b" font-size="2.4" text-anchor="middle" font-family="Archivo,sans-serif">R${i+1}</text>`).join('')+`<text x="0" y="-19" fill="#9b9b9b" font-size="2.2" font-family="Archivo,sans-serif">back of board</text><text x="84" y="-19" fill="#9b9b9b" font-size="2.2" text-anchor="end" font-family="Archivo,sans-serif">toward you</text>`;
- $('#prof-read').innerHTML=`<h3>${p.n}</h3><div class="big">~${p.r[2][0]} mm</div><span class="note">home-row height · ${p.u?'uniform':'sculpted'} · ${p.sh==='sph'?'spherical':'cylindrical'} top</span><p>${p.d}</p><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul>`;
- const mx=Math.max(...PR.map(q=>q.r[2][0]));
- $('#prof-bars').innerHTML=PR.map((q,i)=>`<div class="bar${i===pi?' on':''}"><span>${q.n}</span><div><i style="width:${q.r[2][0]/mx*100}%"></i></div><span>${q.r[2][0]} mm</span></div>`).join('');
- document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===pi))}
-$('#prof-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pi=+b.dataset.p;drawProf()}});
-drawProf();
-
-/* ---------- switches ---------- */
-const SW=[
- {n:'Linear',a:2,c:[[0,0],[0.02,35],[2,45],[3.6,55],[3.9,62],[4,80]],d:'Smooth from top to bottom with no bump. The press registers partway down without any signal.',x:[['Feel','Smooth, consistent'],['Sound','Quiet to thocky, mostly from bottom-out'],['Good for','Gaming, fast typing'],['Examples','Gateron Oil King, Cherry MX Red, Gateron Yellow']]},
- {n:'Tactile',a:2,c:[[0,0],[0.02,40],[0.4,60],[0.9,68],[1.4,47],[2,50],[3.6,62],[4,80]],d:'A bump you can feel near the top of the press tells your finger the key registered.',x:[['Feel','Noticeable bump, then smooth'],['Sound','Moderate, often marbly'],['Good for','Typing and writing'],['Examples','Gazzew Boba U4T, Holy Panda, Cherry MX Brown']]},
- {n:'Clicky',a:1.8,ck:1.65,c:[[0,0],[0.02,45],[1.4,62],[1.6,72],[1.75,40],[2.2,50],[3.6,62],[4,80]],d:'A sharp bump paired with an audible click. The most feedback, and the loudest.',x:[['Feel','Crisp snap'],['Sound','Loud, high-pitched click'],['Good for','Solo setups and typists who love feedback'],['Examples','Kailh Box Jade, Cherry MX Blue, Kailh Box White']]},
- {n:'Silent',a:2,c:[[0,0],[0.02,35],[2,44],[3.2,50],[3.6,56],[3.85,66],[3.95,80]],d:'Linear or tactile switches with dampeners on the stem that soften both bottom-out and return.',x:[['Feel','Slightly cushioned at the bottom'],['Sound','Very quiet'],['Good for','Offices, shared rooms, streaming'],['Examples','Cherry MX Silent Red, Gazzew Boba U4, Zeal Zilent']]},
- {n:'Magnetic (Hall effect)',a:1.5,hall:1,c:[[0,0],[0.02,30],[3.8,50],[3.95,62],[4,80]],d:'A magnet and sensor measure exactly how far the key is pressed, so the actuation point is adjustable. Drag the slider to move it.',x:[['Feel','Linear'],['Sound','Similar to linears'],['Good for','Competitive gaming, rapid trigger'],['Examples','Wooting Lekker, Gateron magnetic switches']]}
-];
-const X=t=>24+t/4*166,Y=f=>92-f/80*80;
-function curve(s,act){const pts=s.c.map(p=>`${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
- let f=0;for(let i=1;i<s.c.length;i++){if(s.c[i][0]>=act){const a=s.c[i-1],b=s.c[i];f=a[1]+(b[1]-a[1])*(act-a[0])/(b[0]-a[0]);break}}
- return `<line x1="24" y1="92" x2="190" y2="92" stroke="#444" stroke-width=".6"/><line x1="24" y1="12" x2="24" y2="92" stroke="#444" stroke-width=".6"/>
- ${[0,1,2,3,4].map(t=>`<text x="${X(t)}" y="101" fill="#8a8a8a" font-size="6" text-anchor="middle" font-family="Archivo,sans-serif">${t}</text>`).join('')}
- <text x="190" y="108" fill="#8a8a8a" font-size="6" text-anchor="end" font-family="Archivo,sans-serif">travel (mm)</text>
- ${[0,40,80].map(g=>`<text x="20" y="${Y(g)+2}" fill="#8a8a8a" font-size="6" text-anchor="end" font-family="Archivo,sans-serif">${g}g</text>`).join('')}
- ${s.hall?`<rect x="${X(.1)}" y="12" width="${X(4)-X(.1)}" height="80" fill="#fff" opacity=".05"/>`:''}
- <polyline points="${pts}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
- ${s.ck?`<text x="${X(s.ck)}" y="${Y(76)}" fill="#fff" font-size="6.5" text-anchor="middle" font-family="Archivo,sans-serif">click</text>`:''}
- <line x1="${X(act)}" y1="${Y(f)}" x2="${X(act)}" y2="92" stroke="#fff" stroke-width=".5" stroke-dasharray="2 2"/>
- <circle cx="${X(act)}" cy="${Y(f)}" r="3.2" fill="#fff"/>`}
-$('#sw-list').innerHTML=SW.map((s,i)=>`<article class="sw"><h3>${s.n}</h3><svg viewBox="0 0 200 112" id="sw${i}" role="img" aria-label="${s.n} force curve">${curve(s,s.a)}</svg>
- ${s.hall?`<label class="note" for="hall">Actuation point: <b id="hall-v">${s.a} mm</b></label><input type="range" id="hall" min="0.1" max="4" step="0.1" value="${s.a}">`:''}
- <p>${s.d}</p><dl>${s.x.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></article>`).join('');
-const hall=$('#hall');hall.addEventListener('input',()=>{const v=+hall.value;$('#hall-v').textContent=v.toFixed(1)+' mm';$('#sw4').innerHTML=curve(SW[4],v)});
-
-/* ---------- layouts section ---------- */
-let li='s65';
-$('#lay-tabs').innerHTML=Object.keys(L).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${k===li}">${L[k].p}</button>`).join('');
-function drawLay(){const l=L[li],p=P[li];$('#lay-kb').innerHTML=kb(li);
- $('#lay-read').innerHTML=`<h3 style="font-size:clamp(28px,4vw,40px)">${l.n}</h3><div class="big">${p.k.length} keys</div><span class="note">${p.W}u wide</span><p>${l.d}</p><ul>${l.k.map(x=>`<li>${x}</li>`).join('')}</ul>`;
- const mx=Math.max(...Object.values(P).map(q=>q.W));
- $('#lay-bars').innerHTML=Object.keys(L).map(k=>`<div class="bar${k===li?' on':''}"><span>${L[k].p}</span><div><i style="width:${P[k].W/mx*100}%"></i></div><span>${P[k].W}u</span></div>`).join('');
- document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===li))}
-$('#lay-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){li=b.dataset.l;drawLay()}});
-drawLay();
-$('#lay-mini').innerHTML=LM.map(k=>`<button data-go="${k}"><div class="pv">${kb(k)}</div><b>${L[k].n}</b><small>${P[k].k.length} keys</small></button>`).join('');
-$('#lay-mini').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;li=b.dataset.go;drawLay();document.getElementById('layouts').scrollIntoView({behavior:reduce?'auto':'smooth'})});
-
-/* ---------- moving background ---------- */
-const cv=$('#bg'),cx=cv.getContext('2d');const caps=[];
+/* ================= background ================= */
+const cv=$('#bg'),cx=cv.getContext('2d');const bcaps=[];
 const LY=[[46,12,.12,.07],[30,22,.32,.11],[16,38,.6,.18]];
-LY.forEach((c,l)=>{for(let i=0;i<c[0];i++)caps.push({l,s:c[1],sp:c[2],a:c[3],x:Math.random(),y:Math.random(),r:(Math.random()-.5)*.6,f:0})});
-let W=0,H=0,dpr=1;
-function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+LY.forEach((c,l)=>{for(let i=0;i<c[0];i++)bcaps.push({l,s:c[1],sp:c[2],a:c[3],x:Math.random(),y:Math.random(),r:(Math.random()-.5)*.6,f:0})});
+let BW=0,BH=0;
+function size(){const d=Math.min(devicePixelRatio||1,2);BW=innerWidth;BH=innerHeight;cv.width=BW*d;cv.height=BH*d;cx.setTransform(d,0,0,d,0,0)}
 function rr(x,y,w,h,r){cx.beginPath();if(cx.roundRect)cx.roundRect(x,y,w,h,r);else cx.rect(x,y,w,h)}
-function flash(){const c=caps[(Math.random()*caps.length)|0];c.f=1}
-function draw(t){cx.clearRect(0,0,W,H);const sy=scrollY;
- for(const c of caps){const V=H+c.s*4;let y=(c.y*V-sy*c.sp-(reduce?0:t*.004*(c.l+1)))%V;if(y<0)y+=V;y-=c.s*2;
-  const x=c.x*W+(reduce?0:Math.sin(t/5000+c.y*9)*6*(c.l+1));
+function flash(){const c=bcaps[(Math.random()*bcaps.length)|0];c.f=1}
+function bdraw(t){cx.clearRect(0,0,BW,BH);const sy=scrollY;
+ for(const c of bcaps){const V=BH+c.s*4;let y=(c.y*V-sy*c.sp-(reduce?0:t*.004*(c.l+1)))%V;if(y<0)y+=V;y-=c.s*2;
+  const x=c.x*BW+(reduce?0:Math.sin(t/5000+c.y*9)*6*(c.l+1));
   cx.save();cx.translate(x,y);cx.rotate(c.r+sy*.0005*(c.l+1));
   cx.strokeStyle=`rgba(255,255,255,${c.a})`;cx.lineWidth=1;rr(-c.s/2,-c.s/2,c.s,c.s,c.s*.16);cx.stroke();
   if(c.l>0){rr(-c.s*.34,-c.s*.42,c.s*.68,c.s*.62,c.s*.12);cx.stroke()}
   if(c.f>.01){cx.fillStyle=`rgba(255,255,255,${c.f*.5})`;rr(-c.s/2,-c.s/2,c.s,c.s,c.s*.16);cx.fill();c.f*=.93}
   cx.restore()}}
-size();addEventListener('resize',()=>{size();draw(performance.now())});
-if(reduce){draw(0);addEventListener('scroll',()=>draw(0),{passive:true})}
-else{setInterval(flash,1400);const loop=t=>{draw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+size();addEventListener('resize',()=>{size();bdraw(performance.now())});
+if(reduce){bdraw(0);addEventListener('scroll',()=>bdraw(0),{passive:true})}
+else{setInterval(flash,1400);const loop=t=>{bdraw(t);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 }
 </script>
 </body>
